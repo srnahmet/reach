@@ -8,24 +8,28 @@ Reach compares the road network reachable from a single starting point in Ankara
 
 ## Try the Golden Horn crossing
 
-1. Choose **Istanbul** and keep **Karaköy** as the starting point. Set the lower clock to **10 min**. Open both bridges by switching off their closures.
-2. Compare **Free flow** with **Evening**. In this model the reachable network shrinks from **612.6 km** to **202.3 km** at 18:00 on a weekday.
-3. Now close both bridges. Select **Same time · open** under **Compare loss to**. The reachable network falls to **120.2 km**. The extra loss of **40.6%** isolates the effect of closing the bridges at 18:00.
+1. Choose **Istanbul** and keep **Karaköy** as the starting point. Set the lower clock to **10 min**. Turn off **Bridge closures** and **Traffic** in the legend.
+2. Turn **Traffic** back on. It restores the last hour, initially 18:00. In this model the reachable network shrinks from **612.6 km** to **202.3 km** at 18:00 on a weekday.
+3. Turn **Bridge closures** back on to restore both closures. Select **Same time · open** under **Compare loss to**. The reachable network falls to **120.2 km**. The extra loss of **40.6%** isolates the effect of closing the bridges at 18:00.
 4. Switch between **Free flow** and **Evening** with closures still active to see the traffic effect on that same network. Use the small play button by the hour slider to follow a weekday. The lower play button animates a single trip.
 
 5. With both closures on, select **Show detour to Sirkeci**. The yellow line follows a route through the open network. Switch to **3D Viewer** or press **Replay route** to follow it again. Click another road to compare travel times to a different destination. The dashed blue line shows the reference route.
 
 ### Beyond the ten-minute limit
 
-What happened to the 82.1 km that left the reachable network at 18:00? Each segment in the original ten-minute network is counted once.
+The two switches recalculate the network. Click a colour label to hide or show that layer without changing any travel times. These settings carry over between 2D and 3D. The comparison menu only changes the percentage and reference route.
+
+Copper marks the 410.3 km that weekday traffic alone pushes beyond ten minutes. Those roads stay copper when the bridges close. The red closure markings take priority.
+
+What happened to the additional 82.1 km that left the reachable network at 18:00? Each segment in the original ten-minute network is counted once.
 
 | Map colour | Road length | Meaning |
 | --- | ---: | --- |
-| 🟠 Delayed | 79.1 km | A route still exists, but the journey takes longer than ten minutes. |
-| ⚪ Disconnected | 1.0 km | No route remains from the origin within the modelled network. |
+| 🟠 Detour delay | 79.1 km | A route still exists, but the journey takes longer than ten minutes. |
+| ⚪ No route | 1.0 km | No route remains from the origin within the modelled network. |
 | 🔴 Closed | 2.0 km | These segments are explicitly closed in this scenario. |
 
-Red lines always mark the full closure. Only the part reachable in the reference scenario counts towards the loss. A white segment may have a route outside the study window.
+Red lines mark the full closure. Only the part reachable at the same hour with all roads open counts towards the loss. A white segment may have a route outside the study window.
 
 The Karaköy–Sirkeci journey is an example of a delay. At the same departure hour, the estimated drive changes from **6 min 57 s** to **37 min 22 s**. The animation is accelerated. The time display gives the full journey even when it exceeds the accessibility limit.
 
