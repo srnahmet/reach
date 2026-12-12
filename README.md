@@ -8,10 +8,16 @@ Reach compares the road network reachable from a single starting point in Ankara
 
 ## Try the Golden Horn crossing
 
-1. Choose **Istanbul** and keep **Karaköy** as the starting point. Select **Evening** and move the lower clock to **10 min**.
-2. Under **Compare loss to**, choose **Same time · open**. Toggle Galata and Atatürk bridges separately, then close both. Orange shows road segments that fell outside the time limit.
-3. Click a road to see how the route changes. Switch to **3D Viewer** and select **Delay** to see where journeys take longer.
-4. Press the play button beside the departure hour to follow a weekday from midnight to 23:00. The lower play button animates a single trip at the chosen hour.
+1. Choose **Istanbul** and keep **Karaköy** as the starting point. Set the lower clock to **10 min**. Open both bridges by switching off their closures.
+2. Compare **Free flow** with **Evening**. In this model the reachable network shrinks from **612.6 km** to **202.3 km** at 18:00 on a weekday.
+3. Now close both bridges. Select **Same time · open** under **Compare loss to**. The reachable network falls to **120.2 km**. The extra loss of **40.6%** isolates the effect of closing the bridges at 18:00.
+4. Switch between **Free flow** and **Evening** with closures still active to see the traffic effect on that same network. Use the small play button by the hour slider to follow a weekday. The lower play button animates a single trip.
+
+**Red** highlights the actual closed sections. **Orange** identifies other roads that were reachable within the time limit under the comparison baseline. Click a road for the two routes or select **3D Viewer → Delay** to inspect extra driving time.
+
+## Isolate a closure in Ankara
+
+Ankara uses fixed road-class speeds throughout. From **YDA Center**, toggle **Konya Road** at ten minutes. The accessible network changes from **545.5 km** to **529.4 km**, a loss of **16.1 km**. Ankara has no departure-hour controls.
 
 ### Reading the numbers
 
@@ -21,7 +27,7 @@ Reach compares the road network reachable from a single starting point in Ankara
 | Selected hour · open | How much is reachable under this traffic profile? |
 | Selected hour · closures | What remains reachable after rerouting around the marked sections? |
 
-The headline percentage is the reduction in **reachable road kilometres** relative to the selected baseline. It measures neither land area nor population. A closure can change a route without changing the total at a particular time limit.
+Hourly comparisons are available in Istanbul only. The headline percentage is the reduction in **reachable road kilometres** relative to the selected baseline. It measures neither land area nor population. A closure can change a route without changing the total at a particular time limit.
 
 Terrain starts at 3× vertical exaggeration. Delay uses the extra minutes to each node compared with open roads in free flow, regardless of the comparison menu. Height is capped at ten minutes. Click a node for the actual estimate. Unreachable nodes stay at the base.
 
@@ -30,7 +36,7 @@ Terrain starts at 3× vertical exaggeration. Delay uses the extra minutes to eac
 ```mermaid
 flowchart LR
   A[OSM extracts] --> B[Directed road graph]
-  C[Hourly profiles] --> D[Edge travel times]
+  C[Istanbul hourly profiles] --> D[Edge travel times]
   B --> D
   E[Closure switches] --> F[Dijkstra search]
   D --> F
@@ -43,7 +49,7 @@ flowchart LR
 
 **Preparation.** Offline processing clips each city to a 14 × 12 km window and projects coordinates into local metres. It preserves one-way restrictions, assigns road-class speeds and marks the closure groups. Elevation is sampled at road vertices. The compiled page embeds the datasets, fonts and renderer.
 
-**Routing.** Each directed edge costs its length in metres multiplied by 3.6, divided by its base speed in km/h, then multiplied by the hourly travel-time factor. Closed edges are skipped. A binary heap drives Dijkstra’s algorithm. Predecessors reconstruct paths for clicked destinations.
+**Routing.** Each directed edge costs its length in metres multiplied by 3.6, divided by its base speed in km/h, then multiplied by the hourly travel-time factor when the Istanbul traffic layer is active. Closed edges are skipped. A binary heap drives Dijkstra’s algorithm. Predecessors reconstruct paths for clicked destinations.
 
 **Playback.** Each segment contributes its length once its midpoint can be reached from an allowed direction. Cumulative per-second totals make it possible to scrub the animation without rerunning the searches. Divided carriageways count separately. React controls scenario state. Canvas draws the map and projects the same vertices through an orbiting perspective camera.
 
@@ -53,7 +59,7 @@ flowchart LR
 | --- | --- |
 | Streets, buildings and water | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Geofabrik Türkiye](https://download.geofabrik.de/europe/turkey.html) for Ankara, [BBBike Istanbul](https://download.bbbike.org/osm/bbbike/Istanbul/) for the Golden Horn. |
 | Istanbul traffic | [İstanbul Metropolitan Municipality, January 2024](https://data.ibb.gov.tr/dataset/3ee6d744-5da2-40c8-9cd6-0e3e41f1928f/resource/7d9cbf11-f4b8-464d-bb3a-642b79e8b32b/download/traffic_density_202401.csv). Contains public sector information licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [İBB Open Data Licence](https://data.ibb.gov.tr/license). Hourly observations were filtered, aggregated and converted to relative travel times. |
-| Ankara traffic | Illustrative weekday profile with morning and evening peaks. The public demo does not use measured Ankara traffic. |
+| Ankara travel times | Fixed road-class assumptions of 12–66 km/h. No hourly traffic data or synthetic congestion profile is used. |
 | Terrain | [Mapzen Terrain Tiles, Skadi](https://registry.opendata.aws/terrain-tiles/). SRTM data courtesy of the U.S. Geological Survey. [Source credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). |
 
 The derived OSM databases are available under ODbL 1.0 as [Ankara](ankara.json) and [Istanbul](map.json). The `points` array stores local metre coordinates. Each entry in `roads` contains speed, one-way flag, closure bit and a sequence of point indices. [Terrain samples](elevations.json) are indexed by the same point IDs and encoded as base64 little-endian signed 16-bit metres. Preserve attribution and observe the applicable share-alike requirements when redistributing databases.
