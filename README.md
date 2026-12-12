@@ -13,7 +13,21 @@ Reach compares the road network reachable from a single starting point in Ankara
 3. Now close both bridges. Select **Same time · open** under **Compare loss to**. The reachable network falls to **120.2 km**. The extra loss of **40.6%** isolates the effect of closing the bridges at 18:00.
 4. Switch between **Free flow** and **Evening** with closures still active to see the traffic effect on that same network. Use the small play button by the hour slider to follow a weekday. The lower play button animates a single trip.
 
-**Red** highlights the actual closed sections. **Orange** identifies other roads that were reachable within the time limit under the comparison baseline. Click a road for the two routes or select **3D Viewer → Delay** to inspect extra driving time.
+5. With both closures on, select **Show detour to Sirkeci**. The yellow line follows a route through the open network. Switch to **3D Viewer** or press **Replay route** to follow it again. Click another road to compare travel times to a different destination. The dashed blue line shows the reference route.
+
+### Beyond the ten-minute limit
+
+What happened to the 82.1 km that left the reachable network at 18:00? Each segment in the original ten-minute network is counted once.
+
+| Map colour | Road length | Meaning |
+| --- | ---: | --- |
+| 🟠 Delayed | 79.1 km | A route still exists, but the journey takes longer than ten minutes. |
+| ⚪ Disconnected | 1.0 km | No route remains from the origin within the modelled network. |
+| 🔴 Closed | 2.0 km | These segments are explicitly closed in this scenario. |
+
+Red lines always mark the full closure. Only the part reachable in the reference scenario counts towards the loss. A white segment may have a route outside the study window.
+
+The Karaköy–Sirkeci journey is an example of a delay. At the same departure hour, the estimated drive changes from **6 min 57 s** to **37 min 22 s**. The animation is accelerated. The time display gives the full journey even when it exceeds the accessibility limit.
 
 ## Isolate a closure in Ankara
 
