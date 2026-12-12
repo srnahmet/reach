@@ -1,0 +1,68 @@
+# Reach · Accessibility Prototype
+
+**What can you reach in a ten-minute drive when a road closes?**
+
+[Open the interactive map](https://srnahmet.github.io/reach/) · [Download the standalone app](https://raw.githubusercontent.com/srnahmet/reach/main/index.html)
+
+Reach compares the road network reachable from a single starting point in Ankara or Istanbul. A two-dimensional map shows where access changes. A rotating 3D view lets you switch between terrain and additional driving time. All calculations run locally in the browser. No account, API key or routing server is required.
+
+## Try the Golden Horn crossing
+
+1. Choose **Istanbul** and keep **Karaköy** as the starting point. Select **Evening** and move the lower clock to **10 min**.
+2. Under **Compare loss to**, choose **Same time · open**. Toggle Galata and Atatürk bridges separately, then close both. Orange shows road segments that fell outside the time limit.
+3. Click a road to see how the route changes. Switch to **3D Viewer** and select **Delay** to see where journeys take longer.
+4. Press the play button beside the departure hour to follow a weekday from midnight to 23:00. The lower play button animates a single trip at the chosen hour.
+
+### Reading the numbers
+
+| Comparison | Question |
+| --- | --- |
+| Free flow · open | How much road length could be reached at the assumed road-class speeds? |
+| Selected hour · open | How much is reachable under this traffic profile? |
+| Selected hour · closures | What remains reachable after rerouting around the marked sections? |
+
+The headline percentage is the reduction in **reachable road kilometres** relative to the selected baseline. It measures neither land area nor population. A closure can change a route without changing the total at a particular time limit.
+
+Terrain starts at 3× vertical exaggeration. Delay uses the extra minutes to each node compared with open roads in free flow, regardless of the comparison menu. Height is capped at ten minutes. Click a node for the actual estimate. Unreachable nodes stay at the base.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[OSM extracts] --> B[Directed road graph]
+  C[Hourly profiles] --> D[Edge travel times]
+  B --> D
+  E[Closure switches] --> F[Dijkstra search]
+  D --> F
+  F --> G[Arrival times and routes]
+  G --> H[React controls and chart]
+  G --> I[Canvas map]
+  G --> J[Perspective network viewer]
+  K[Terrain samples] --> J
+```
+
+**Preparation.** Offline processing clips each city to a 14 × 12 km window and projects coordinates into local metres. It preserves one-way restrictions, assigns road-class speeds and marks the closure groups. Elevation is sampled at road vertices. The compiled page embeds the datasets, fonts and renderer.
+
+**Routing.** Each directed edge costs its length in metres multiplied by 3.6, divided by its base speed in km/h, then multiplied by the hourly travel-time factor. Closed edges are skipped. A binary heap drives Dijkstra’s algorithm. Predecessors reconstruct paths for clicked destinations.
+
+**Playback.** Each segment contributes its length once its midpoint can be reached from an allowed direction. Cumulative per-second totals make it possible to scrub the animation without rerunning the searches. Divided carriageways count separately. React controls scenario state. Canvas draws the map and projects the same vertices through an orbiting perspective camera.
+
+## Data and reuse
+
+| Input | Provenance and treatment |
+| --- | --- |
+| Streets, buildings and water | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Geofabrik Türkiye](https://download.geofabrik.de/europe/turkey.html) for Ankara, [BBBike Istanbul](https://download.bbbike.org/osm/bbbike/Istanbul/) for the Golden Horn. |
+| Istanbul traffic | [İstanbul Metropolitan Municipality, January 2024](https://data.ibb.gov.tr/dataset/3ee6d744-5da2-40c8-9cd6-0e3e41f1928f/resource/7d9cbf11-f4b8-464d-bb3a-642b79e8b32b/download/traffic_density_202401.csv). Contains public sector information licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [İBB Open Data Licence](https://data.ibb.gov.tr/license). Hourly observations were filtered, aggregated and converted to relative travel times. |
+| Ankara traffic | Illustrative weekday profile with morning and evening peaks. The public demo does not use measured Ankara traffic. |
+| Terrain | [Mapzen Terrain Tiles, Skadi](https://registry.opendata.aws/terrain-tiles/). SRTM data courtesy of the U.S. Geological Survey. [Source credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). |
+
+The derived OSM databases are available under ODbL 1.0 as [Ankara](ankara.json) and [Istanbul](map.json). The `points` array stores local metre coordinates. Each entry in `roads` contains speed, one-way flag, closure bit and a sequence of point indices. [Terrain samples](elevations.json) are indexed by the same point IDs and encoded as base64 little-endian signed 16-bit metres. Preserve attribution and observe the applicable share-alike requirements when redistributing databases.
+
+Istanbul uses 239 grid cells with enough weekday observations. We exclude January 1, weekends and samples with fewer than three vehicles. Each hour needs at least eight valid records. The median overnight speed divided by the hourly median speed gives a multiplier with a minimum of one. Missing cells use the hourly median multiplier across the grid.
+
+## Limits and distribution
+
+Closures are hypothetical. The model holds speeds constant during a trip and does not predict queues caused by diverted traffic. It omits signal timing, turn restrictions and routes outside the study window. Ground elevations can differ from bridge decks and tunnels. Results are for exploration, not navigation.
+
+This repository contains the compiled browser release and data downloads. The development source is private. The data licences do not grant rights to the application code. See [third-party notices](NOTICES.txt) for the libraries, icons and fonts.
+
